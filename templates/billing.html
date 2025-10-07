@@ -1,0 +1,22 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card p-3 shadow-sm">
+  <h5>Invoices</h5>
+  <a class="btn btn-primary mb-3" href="/billing/new">New Invoice</a>
+  <table class="table">
+    <thead><tr><th>#</th><th>Customer</th><th>Date</th><th>Total</th></tr></thead>
+    <tbody>
+      {% for inv in invoices %}
+      <tr>
+        <td><a href="/invoice/{{ inv.id }}">{{ inv.id }}</a></td>
+        <td>{{ inv.customer.name if inv.customer else 'Walk-in' }}</td>
+        <td>{{ inv.date.strftime('%Y-%m-%d') }}</td>
+        <td>{{ '%.2f'|format(inv.total) }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4">No invoices</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card p-3 shadow-sm">
+  <h5>Invoice #{{ invoice.id }}</h5>
+  <div><strong>Customer:</strong> {{ invoice.customer.name if invoice.customer else 'Walk-in' }}</div>
+  <div><strong>Date:</strong> {{ invoice.date.strftime('%Y-%m-%d') }}</div>
+  <table class="table mt-3">
+    <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Line Total</th></tr></thead>
+    <tbody>
+      {% for it in invoice.items %}
+      <tr>
+        <td>{{ it.item_name }}</td>
+        <td>{{ it.quantity }}</td>
+        <td>{{ '%.2f'|format(it.price) }}</td>
+        <td>{{ '%.2f'|format(it.quantity * it.price) }}</td>
+      </tr>
+      {% endfor %}
+      <tr><td colspan="3" class="text-end"><strong>Total</strong></td><td><strong>{{ '%.2f'|format(invoice.total) }}</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

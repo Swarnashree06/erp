@@ -1,0 +1,77 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card p-4 card-hero shadow-sm">
+      <h4>Welcome back, {{ session.username }}!</h4>
+      <p class="mb-0">Overview of your business</p>
+      <div class="row mt-3">
+        <div class="col-3 text-center">
+          <h3>{{ total_customers }}</h3>
+          <small>Customers</small>
+        </div>
+        <div class="col-3 text-center">
+          <h3>{{ total_items }}</h3>
+          <small>Inventory Items</small>
+        </div>
+        <div class="col-3 text-center">
+          <h3>{{ total_expenses }}</h3>
+          <small>Expenses</small>
+        </div>
+        <div class="col-3 text-center">
+          <h3>{{ total_sales }}</h3>
+          <small>Sales</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-3 p-3 shadow-sm">
+      <h5>Sales & Expenses</h5>
+      <canvas id="dashboardChart" height="120"></canvas>
+    </div>
+
+    <div class="card mt-3 p-3 shadow-sm">
+      <h5>Recent Invoices</h5>
+      <table class="table">
+        <thead><tr><th>#</th><th>Customer</th><th>Date</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for inv in recent_invoices %}
+          <tr>
+            <td><a href="/invoice/{{ inv.id }}">{{ inv.id }}</a></td>
+            <td>{{ inv.customer.name if inv.customer else 'Walk-in' }}</td>
+            <td>{{ inv.date.strftime('%Y-%m-%d') }}</td>
+            <td>{{ '%.2f'|format(inv.total) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4">No invoices yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-3 shadow-sm">
+      <h6>Quick Actions</h6>
+      <a class="btn btn-primary w-100 my-1" href="/inventory">Manage Inventory</a>
+      <a class="btn btn-outline-primary w-100 my-1" href="/customers">Customers</a>
+      <a class="btn btn-outline-success w-100 my-1" href="/billing/new">New Invoice</a>
+      <a class="btn btn-outline-danger w-100 my-1" href="/expenses">Expenses</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function fetchData(url){ const r=await fetch(url); return await r.json(); }
+
+Promise.all([fetchData('/api/sales_data'), fetchData('/api/expenses_data')]).then(([sales, expenses])=>{
+  const labels = Array.from(new Set([...Object.keys(sales), ...Object.keys(expenses)])).sort();
+  const salesData = labels.map(l => sales[l] || 0);
+  const expData = labels.map(l => expenses[l] || 0);
+  const ctx = document.getElementById('dashboardChart').getContext('2d');
+  new Chart(ctx, { type: 'line', data: { labels, datasets: [ { label: 'Sales', data: salesData, borderColor: '#06b6d4', tension:0.3 }, { label: 'Expenses', data: expData, borderColor: '#ef4444', tension:0.3 } ] }, options: { responsive:true } });
+});
+</script>
+{% endblock %}

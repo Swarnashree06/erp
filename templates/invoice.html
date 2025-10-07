@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card p-3 shadow-sm">
+  <h5>Create Invoice</h5>
+  <form method="post">
+    <div class="row">
+      <div class="col-md-6 mb-2">
+        <label>Customer</label>
+        <select class="form-select" name="customer_id">
+          {% for c in customers %}
+          <option value="{{ c.id }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div id="items">
+      <div class="row mb-2 item-row">
+        <div class="col-5"><input class="form-control" name="item_name" placeholder="Item name" required></div>
+        <div class="col-3"><input class="form-control" name="quantity" type="number" value="1" required></div>
+        <div class="col-3"><input class="form-control" name="price" type="number" step="0.01" value="0.00" required></div>
+        <div class="col-1"><button type="button" class="btn btn-sm btn-danger remove-item">×</button></div>
+      </div>
+    </div>
+    <button type="button" id="addItem" class="btn btn-outline-secondary mb-3">Add item</button>
+    <div><button class="btn btn-success">Create Invoice</button></div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('addItem').addEventListener('click', ()=>{
+  const container = document.getElementById('items');
+  const node = document.querySelector('.item-row').cloneNode(true);
+  node.querySelectorAll('input').forEach(i=>i.value='');
+  container.appendChild(node);
+});
+
+document.addEventListener('click', (e)=>{ if(e.target.classList.contains('remove-item')){ const row=e.target.closest('.item-row'); if(row) row.remove(); }});
+</script>
+{% endblock %}
